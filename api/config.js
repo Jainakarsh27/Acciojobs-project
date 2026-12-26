@@ -7,5 +7,6 @@ export function backendOrigin(){
 }
 export default function handler(req,res){
  res.setHeader('Cache-Control','no-store');
- res.status(200).json({configured:Boolean(backendOrigin()),websocketOrigin:backendOrigin()});
+ const origin=backendOrigin();
+ res.status(200).json({configured:true,mode:origin?'live':'preview',websocketOrigin:origin});
 }

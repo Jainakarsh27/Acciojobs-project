@@ -76,6 +76,8 @@ Prediction `over` is zero-based. Buckets are `0-5`, `6-10` and `11+`. A correct 
 
 ### Vercel frontend with a persistent backend
 
+When `BACKEND_URL` is absent, Vercel serves a read-only simulated preview. Scores advance every three seconds and the assistant answers from the generated scorecard. This preview uses clock-derived deliveries and polling. Accounts, shared predictions, chat and WebSocket fan-out require the connected backend.
+
 The live simulator needs an always-on process and durable storage. Vercel Functions use an ephemeral filesystem, so running the SQLite server directly there can fail or lose data.
 
 1. Deploy this repository as a Node web service on an always-on host. The included `render.yaml` is a Render Blueprint with a persistent disk. Render's disk requires a paid service plan. Alternatively run `npm start` on a host with a persistent volume and set `DB_PATH` to a file on that volume.

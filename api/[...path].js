@@ -1,7 +1,8 @@
 import {backendOrigin} from './config.js';
+import {previewApi} from '../lib/preview-api.js';
 export default async function handler(req,res){
  const origin=backendOrigin();
- if(!origin)return res.status(503).json({error:'Backend is not configured. Set BACKEND_URL in Vercel.'});
+ if(!origin)return previewApi(req,res);
  try{
   const url=new URL(req.url,'https://frontend.invalid');
   const headers={'Content-Type':'application/json'};

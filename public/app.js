@@ -4,10 +4,13 @@ let token=localStorage.getItem('krikbuzz-token')||'',user=null,balls=[],lastSeq=
 let coverage='feed',feedLimit=6,filter='all',selectedInnings=null,followed=localStorage.getItem('krikbuzz-follow')==='1',toastTimer;
 let renderPending=false;
 let websocketOrigin=null;
+let previewMode=false,pollTimer=null;
 const headers=()=>({'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
 async function api(path,body){
  const r=await fetch('/api'+path,{method:body===undefined?'GET':'POST',headers:headers(),...(body===undefined?{}:{body:JSON.stringify(body)})});
- const data=await r.json();if(!r.ok)throw Error(data.error||'Request failed');return data;
+ let data;
+ try{data=await r.json()}catch{throw Error('The match service returned an unexpected response. Please try again.')}
+ if(!r.ok)throw Error(data.error||'Request failed');return data;
 }
 const base='/matches/demo';
 function message(id,text){$(id).textContent=text}
@@ -141,6 +144,16 @@ function acceptBall(b){
  })}
 }
 function connect(){
+ if(previewMode){
+  message('connection','● Preview feed');
+  if(!pollTimer)pollTimer=setInterval(async()=>{
+   try{
+    const data=await api(base+'/balls?since='+lastSeq);
+    data.balls.forEach(acceptBall);message('connection','● Preview feed');
+   }catch{message('connection','○ Reconnecting')}
+  },3000);
+  return;
+ }
  const origin=websocketOrigin?websocketOrigin.replace(/^http/,'ws'):(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host;
  socket=new WebSocket(origin+'/ws?matchId=demo&since='+lastSeq);
  socket.onopen=()=>{retry=1000;message('connection','● Connected');};
@@ -182,7 +195,14 @@ function updateAccount(){
  }
  b.append(document.createTextNode(user?user.name+' · Sign out':'Sign in'));
 }
-function openAuth(){ $('auth-error').textContent='';$('auth-dialog').showModal() }
+function openAuth(){
+ $('auth-error').textContent='';
+ $('auth-preview-note').hidden=!previewMode;
+ for(const label of $('auth-form').querySelectorAll('label'))label.hidden=previewMode||(label.id==='name-label'&&!signup);
+ $('auth-submit').hidden=previewMode;$('toggle-auth').hidden=previewMode;
+ message('auth-title',previewMode?'Preview mode':signup?'Create account':'Sign in');
+ $('auth-dialog').showModal();
+}
 $('account').onclick=()=>{if(user){token='';user=null;localStorage.removeItem('krikbuzz-token');updateAccount()}else openAuth()};
 $('close-auth').onclick=()=>$('auth-dialog').close();
 $('toggle-auth').onclick=()=>{
@@ -192,13 +212,13 @@ $('toggle-auth').onclick=()=>{
  $('password').autocomplete=signup?'new-password':'current-password';message('auth-error','');
 };
 $('auth-form').onsubmit=async e=>{
- e.preventDefault();try{
+ e.preventDefault();if(previewMode)return;try{
   const result=await api('/auth/'+(signup?'signup':'login'),{email:$('email').value,password:$('password').value,name:$('name').value});
   token=result.token;user=result.user;localStorage.setItem('krikbuzz-token',token);updateAccount();$('auth-dialog').close();$('auth-form').reset();message('auth-error','');
  }catch(err){message('auth-error',err.message)}
 };
 $('predict').onclick=async()=>{
- if(!token){openAuth();return}
+ if(previewMode||!token){openAuth();return}
  try{await api(base+'/predictions',{...target,bucket:choice});message('prediction-message','Prediction saved. Good luck!');choice='';renderBuckets();void loadRanks()}
  catch(e){message('prediction-message',e.message)}
 };
@@ -209,7 +229,7 @@ async function ask(q){
 $('ask-form').onsubmit=e=>{e.preventDefault();void ask($('question').value)};
 document.querySelectorAll('[data-question]').forEach(b=>b.onclick=()=>{ $('question').value=b.dataset.question;void ask(b.dataset.question)});
 $('chat-form').onsubmit=async e=>{
- e.preventDefault();if(!token){openAuth();return}
+ e.preventDefault();if(previewMode||!token){openAuth();return}
  try{const {message:m}=await api(base+'/chat',{text:$('chat-text').value});addChat(m);$('chat-text').value='';message('chat-status','')}
  catch(err){message('chat-status',err.message)}
 };
@@ -223,8 +243,14 @@ async function init(){
    message('connection','○ Setup required');return;
   }
   websocketOrigin=config.websocketOrigin;
+  previewMode=config.mode==='preview';
+  if(previewMode){
+   $('global-error').hidden=false;$('global-error').setAttribute('role','status');
+   message('global-error','Simulated preview · Scores update every 3 seconds. Connect BACKEND_URL in Vercel to enable accounts, predictions and shared chat.');
+   message('live-badge','PREVIEW');
+  }
  }catch{/* A local offline scorecard may still be available. */}
- if(token){try{user=(await api('/auth/me')).user}catch{if(navigator.onLine){token='';localStorage.removeItem('krikbuzz-token')}}}
+ if(token&&!previewMode){try{user=(await api('/auth/me')).user}catch{if(navigator.onLine){token='';localStorage.removeItem('krikbuzz-token')}}}
  updateAccount();
  try{
   const data=await api(base+'/snapshot');balls=data.balls;lastSeq=data.seq||0;renderScore();renderFeed();connect();
@@ -236,6 +262,6 @@ async function init(){
  try{const {messages}=await api(base+'/chat');messages.forEach(addChat)}catch{}
 }
 // Save the display name alongside the session after successful authentication.
-window.addEventListener('online',()=>{$('global-error').hidden=true});
+window.addEventListener('online',()=>{if(!previewMode)$('global-error').hidden=true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 void init();
