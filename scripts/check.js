@@ -2,7 +2,7 @@ import {readdirSync,readFileSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 const sources=['server.js','http-app.js','socket-hub.js'];
-for(const dir of ['public','scripts','tests']){
+for(const dir of ['public','scripts','tests','api']){
  for(const name of readdirSync(dir))if(name.endsWith('.js'))sources.push(join(dir,name));
 }
 let failed=false;

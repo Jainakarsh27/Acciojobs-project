@@ -1,4 +1,7 @@
 data/
+dist/
+.vercel/
+krikbuzz-live-github/
 .env
 node_modules/
 *.sqlite*

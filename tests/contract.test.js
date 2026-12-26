@@ -14,6 +14,7 @@ test('match contract, permissions, predictions, chat and ordered fan-out',async(
   let ready=false;for(let i=0;i<80;i++){try{await request('/api/health');ready=true;break}catch{await new Promise(r=>setTimeout(r,100))}}
   assert.ok(ready,output);
   assert.deepEqual((await request('/api/health')).data,{status:'ok'});
+  assert.equal((await request('/api/config')).data.configured,true);
   const match=(await request('/api/matches')).data.matches[0];assert.equal(match.id,'demo');
   const balls=(await request('/api/matches/demo/balls')).data.balls;assert.ok(balls.length>=60);
   const snapshot=(await request('/api/matches/demo/snapshot')).data;

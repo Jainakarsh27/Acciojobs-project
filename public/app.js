@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 let token=localStorage.getItem('krikbuzz-token')||'',user=null,balls=[],lastSeq=0,socket,choice='',target=null,signup=false,retry=1000;
 let coverage='feed',feedLimit=6,filter='all',selectedInnings=null,followed=localStorage.getItem('krikbuzz-follow')==='1',toastTimer;
 let renderPending=false;
+let websocketOrigin=null;
 const headers=()=>({'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})});
 async function api(path,body){
  const r=await fetch('/api'+path,{method:body===undefined?'GET':'POST',headers:headers(),...(body===undefined?{}:{body:JSON.stringify(body)})});
@@ -140,8 +141,8 @@ function acceptBall(b){
  })}
 }
 function connect(){
- const proto=location.protocol==='https:'?'wss:':'ws:';
- socket=new WebSocket(proto+'//'+location.host+'/ws?matchId=demo&since='+lastSeq);
+ const origin=websocketOrigin?websocketOrigin.replace(/^http/,'ws'):(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host;
+ socket=new WebSocket(origin+'/ws?matchId=demo&since='+lastSeq);
  socket.onopen=()=>{retry=1000;message('connection','● Connected');};
  socket.onmessage=e=>{
   const m=JSON.parse(e.data);
@@ -214,6 +215,15 @@ $('chat-form').onsubmit=async e=>{
 };
 async function init(){
  renderBuckets();updateAccount();
+ try{
+  const config=await api('/config');
+  if(!config.configured){
+   $('global-error').hidden=false;
+   message('global-error','Deployment setup is incomplete. Connect the match backend using BACKEND_URL in Vercel, then redeploy.');
+   message('connection','○ Setup required');return;
+  }
+  websocketOrigin=config.websocketOrigin;
+ }catch{/* A local offline scorecard may still be available. */}
  if(token){try{user=(await api('/auth/me')).user}catch{if(navigator.onLine){token='';localStorage.removeItem('krikbuzz-token')}}}
  updateAccount();
  try{

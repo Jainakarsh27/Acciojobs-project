@@ -74,6 +74,19 @@ Prediction `over` is zero-based. Buckets are `0-5`, `6-10` and `11+`. A correct 
 
 ## Deployment
 
+### Vercel frontend with a persistent backend
+
+The live simulator needs an always-on process and durable storage. Vercel Functions use an ephemeral filesystem, so running the SQLite server directly there can fail or lose data.
+
+1. Deploy this repository as a Node web service on an always-on host. The included `render.yaml` is a Render Blueprint with a persistent disk. Render's disk requires a paid service plan. Alternatively run `npm start` on a host with a persistent volume and set `DB_PATH` to a file on that volume.
+2. Confirm the backend's public `/api/health` returns `{"status":"ok"}` and that its WebSocket endpoint is reachable.
+3. Import the repository into Vercel. Add `BACKEND_URL` in the Vercel project's Production environment variables, using the backend's public HTTPS origin, for example `https://your-service.onrender.com`.
+4. Redeploy. The Vercel build serves the static frontend and proxies HTTP API calls to the backend. The browser connects directly to the backend WebSocket.
+
+Without `BACKEND_URL`, the Vercel frontend displays a setup notice. The variable is read by the API functions at runtime. A hosted backend is required for shared live data, predictions and chat.
+
+### Standalone server
+
 Run `npm start` on an always-on Node host with a persistent volume. Set `PORT` to the host-provided port and `DB_PATH` to a file on the mounted volume. Configure WebSocket upgrades on the host proxy. Use HTTPS for public deployments and PWA support. Keep one application replica with SQLite. The simulator must remain running. The included Dockerfile supports container hosting with a volume mounted at `/app/data`.
 
 Serverless functions without persistent storage or long-lived WebSockets cannot host this version directly. For multiple replicas, move persistence to PostgreSQL and coordinate simulation and broadcasts through Redis.

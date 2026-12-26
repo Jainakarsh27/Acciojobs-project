@@ -3,7 +3,7 @@ import { WebSocketServer, WebSocket } from './socket-hub.js';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer } from 'node:http';
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
-import { existsSync, mkdirSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { summarize } from './public/insights.js';
 
@@ -86,6 +86,7 @@ if(!get('SELECT id FROM users WHERE email=?','aarav@demo.invalid')){
  });
 }
 app.get('/api/health',(_,res)=>res.json({status:'ok'}));
+app.get('/api/config',(_,res)=>res.json({configured:true,websocketOrigin:null}));
 app.post('/api/auth/signup',(req,res)=>{
  const {email,password,name}=req.body||{};const e=String(email||'').trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||typeof password!=='string'||password.length<8||password.length>128||typeof name!=='string'||!name.trim()||name.length>60)return res.status(400).json({error:'Enter a valid name, email and password (8–128 characters).'});
@@ -164,7 +165,6 @@ async function enrich(ball){
  if(line){run('UPDATE balls SET commentary=? WHERE seq=?',line.slice(0,240),ball.seq);emit({type:'commentary',seq:ball.seq,commentary:line.slice(0,240)})}
 }
 if(process.env.NO_SIMULATOR!=='1')setInterval(()=>{try{const b=addBall();void enrich(b)}catch(e){console.error(e)}},3000);
-if(existsSync('./dist'))app.use(express.static('dist'));
 app.use(express.static('public'));
 app.get('/',(_,res)=>res.sendFile(process.cwd()+'/public/index.html'));
 app.use((err,req,res,next)=>{console.error(err);res.status(400).json({error:'Invalid request'})});
