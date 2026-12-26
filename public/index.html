@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#101c2a">
+ <title>Krikbuzz Live — Match Centre</title>
+ <link rel="icon" href="/icon.svg" type="image/svg+xml">
+ <link rel="manifest" href="/manifest.webmanifest">
+ <link rel="stylesheet" href="/style.css">
+ <link rel="stylesheet" href="/enhancements.css">
+</head>
+<body>
+ <svg class="sr-only" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></symbol>
+  <symbol id="trophy" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0z M7 6H3v2a5 5 0 0 0 5 5 M17 6h4v2a5 5 0 0 1-5 5 M12 15v5 M8 20h8"/></symbol>
+  <symbol id="chat-bubble" viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4z M8 9h8 M8 13h5"/></symbol>
+  <symbol id="target-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="m12 2 2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7z"/></symbol>
+ </svg>
+ <header class="topbar">
+  <div class="nav-inner">
+   <a class="brand" href="/" aria-label="Krikbuzz Live home"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 22 19 5h6L14 22z" fill="currentColor"/><path d="m12 17 11 10h-8L6 19z" fill="currentColor"/><circle cx="25" cy="23" r="3" fill="currentColor"/></svg></span><span>Krikbuzz<span class="brand-live">Live</span></span></a>
+   <nav aria-label="Main navigation"><a class="selected" href="#match">Match centre</a><a href="#leaderboard">Leaderboard</a><a href="#ask">Ask AI</a></nav>
+   <div class="nav-actions"><button id="theme-toggle" class="utility" aria-label="Toggle dark theme" title="Toggle theme">◐</button><button id="account" class="account"><svg class="line-icon" aria-hidden="true"><use href="#person"/></svg> Sign in</button></div>
+  </div>
+ </header>
+ <main id="match" class="shell">
+  <div class="eyebrow-row"><span class="eyebrow"><span class="tiny-line"></span> MATCH CENTRE</span><div class="status-group"><button id="follow" class="follow" aria-pressed="false">☆ Follow match</button><span id="connection" class="connection"><i></i> Connecting</span></div></div>
+  <section class="hero" aria-label="Live scoreboard">
+   <div class="hero-art"></div><div class="hero-shade"></div>
+   <div class="hero-content">
+    <div class="hero-tags"><span class="live-pill"><i></i> LIVE</span><span class="match-tag">T20 INTERNATIONAL</span></div>
+    <h1><svg class="flag" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="india-clip"><circle cx="16" cy="16" r="15"/></clipPath></defs><g clip-path="url(#india-clip)"><path fill="#f19543" d="M0 0h32v11H0z"/><path fill="#fff" d="M0 11h32v10H0z"/><path fill="#27824a" d="M0 21h32v11H0z"/><circle cx="16" cy="16" r="3.7" fill="none" stroke="#304c99" stroke-width="1.2"/><path d="M16 12.5v7 M12.5 16h7 M13.5 13.5l5 5 M18.5 13.5l-5 5" stroke="#304c99" stroke-width=".7"/></g></svg> India <span class="versus">vs</span> <svg class="flag" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="aus-clip"><circle cx="16" cy="16" r="15"/></clipPath></defs><g clip-path="url(#aus-clip)"><path fill="#173c85" d="M0 0h32v32H0z"/><path d="m0 2 14 12 M0 14 14 2" stroke="#fff" stroke-width="3"/><path d="m0 2 14 12 M0 14 14 2" stroke="#d44c50" stroke-width="1.3"/><path d="M7 0v16 M0 8h15" stroke="#fff" stroke-width="5"/><path d="M7 0v16 M0 8h15" stroke="#d44c50" stroke-width="2.5"/><g fill="white"><path d="m10 20 1.2 2.8 3-.2-2.1 2 1 2.8-2.7-1.6-2.5 1.6.8-2.8-2-2 3 .2z"/><circle cx="23" cy="8" r="1.6"/><circle cx="26" cy="15" r="1.5"/><circle cx="20" cy="19" r="1.5"/><circle cx="23" cy="25" r="1.5"/></g></g></svg> Australia</h1>
+    <p class="venue"><span aria-hidden="true">⌖</span> Melbourne Cricket Ground</p>
+    <div class="score-line"><strong id="score">—</strong><span class="score-divider"></span><span id="overs">Loading score</span></div>
+    <div class="hero-stats"><span>RUN RATE <b id="rate">—</b></span><span>BATTING <b id="batting">—</b></span><span>LAST BALL <b id="last">—</b></span></div>
+   </div>
+   <div class="over-tracker"><div class="tracker-heading"><span>CURRENT OVER</span><b id="tracker-over">—</b></div><div id="tracker-balls" class="tracker-balls"></div></div>
+  </section>
+  <div id="wicket-toast" class="wicket-toast" role="status" hidden></div>
+  <section class="metrics" aria-label="Match statistics">
+   <article class="metric"><span class="metric-icon mint">↗</span><div><span class="metric-label">RUN RATE</span><strong id="metric-rate">—</strong><small>Runs per over</small></div></article>
+   <article class="metric"><span class="metric-icon blue">⌁</span><div><span class="metric-label">PROJECTED SCORE</span><strong id="metric-proj">—</strong><small>At current rate</small></div></article>
+   <article class="metric"><span class="metric-icon amber">◈</span><div><span class="metric-label">WICKETS LEFT</span><strong id="metric-wickets">—</strong><small>In this innings</small></div></article>
+   <article class="metric"><span class="metric-icon violet">✦</span><div><span class="metric-label">BOUNDARIES</span><strong id="metric-boundaries">—</strong><small id="boundary-detail">Fours and sixes</small></div></article>
+  </section>
+  <div id="global-error" class="notice" role="alert" hidden></div>
+  <div class="dashboard">
+   <div class="main-column">
+    <section class="panel feed-panel">
+     <div class="panel-heading"><div><div class="kicker">THE MATCH</div><h2>Match coverage</h2></div><span class="live-indicator"><i></i> LIVE FEED</span></div>
+     <div class="coverage-tabs" role="tablist" aria-label="Match coverage">
+      <button role="tab" id="tab-feed" aria-selected="true" aria-controls="view-feed" data-view="feed">Commentary</button>
+      <button role="tab" id="tab-scorecard" aria-selected="false" aria-controls="view-scorecard" data-view="scorecard" tabindex="-1">Scorecard</button>
+      <button role="tab" id="tab-analysis" aria-selected="false" aria-controls="view-analysis" data-view="analysis" tabindex="-1">Analysis</button>
+     </div>
+     <div id="view-feed" role="tabpanel" aria-labelledby="tab-feed">
+      <div class="feed-filters" aria-label="Filter commentary"><button data-filter="all" aria-pressed="true">All balls</button><button data-filter="boundary" aria-pressed="false">Boundaries</button><button data-filter="wicket" aria-pressed="false">Wickets</button></div>
+      <div class="feed-label"><span>RECENT DELIVERIES</span><span>COMMENTARY</span></div>
+      <div id="feed" class="feed" aria-live="off"><p class="empty">Loading deliveries…</p></div>
+      <button id="more-feed" class="secondary">Show more deliveries ↓</button>
+     </div>
+     <div id="view-scorecard" role="tabpanel" aria-labelledby="tab-scorecard" hidden><div class="innings-picker"><label for="innings-select">Innings</label><select id="innings-select"></select></div><div id="scorecard-content"></div></div>
+     <div id="view-analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+      <div class="chart-heading"><div><h3>Run progression</h3><p class="subtext">Cumulative runs by over</p></div><select id="chart-range" aria-label="Chart range"><option value="5">Last 5 overs</option><option value="10">Last 10 overs</option><option value="20" selected>Full innings</option></select></div>
+      <div id="run-chart" class="run-chart"></div>
+      <h3>Runs per over</h3><div id="over-chart" class="over-chart"></div>
+     </div>
+    </section>
+    <section id="leaderboard" class="panel">
+     <div class="panel-heading"><div><div class="kicker">FAN RANKINGS</div><h2>Leaderboard</h2></div><span class="panel-symbol"><svg class="line-icon"><use href="#trophy"/></svg></span></div>
+     <div id="ranks" class="empty">Loading rankings…</div>
+    </section>
+   </div>
+   <aside class="side-column">
+    <section class="panel prediction-panel">
+     <div class="panel-heading"><div><div class="kicker">FAN CHALLENGE</div><h2>Predict the over</h2></div><span class="accent-icon"><svg class="line-icon"><use href="#target-icon"/></svg></span></div>
+     <p class="subtext" id="prediction-target">Predict runs in the next over.</p>
+     <div id="buckets" class="buckets" aria-label="Predicted runs"></div>
+     <button id="predict" class="primary" disabled>Submit prediction <span>→</span></button>
+     <p id="prediction-message" class="form-message" role="status">Earn 10 points for a correct bucket.</p>
+    </section>
+    <section id="ask" class="panel ask-panel">
+     <div class="panel-heading"><div><div class="kicker">MATCH ASSISTANT</div><h2>Ask the match</h2></div><span class="accent-icon"><svg class="line-icon"><use href="#spark"/></svg></span></div>
+     <p class="subtext">Get answers from the live scorecard.</p>
+     <div class="suggestions"><button data-question="Who is the top scorer?">Top scorer</button><button data-question="What is the run rate?">Run rate</button></div>
+     <form id="ask-form" class="input-row"><label class="sr-only" for="question">Ask a match question</label><input id="question" maxlength="400" placeholder="Ask a question…" required><button aria-label="Ask question">→</button></form>
+     <p id="answer" class="answer" role="status" hidden></p>
+    </section>
+    <section class="panel chat-panel">
+     <div class="panel-heading"><div><div class="kicker">COMMUNITY</div><h2>Fan chat</h2></div><span class="panel-symbol"><svg class="line-icon"><use href="#chat-bubble"/></svg></span></div>
+     <div id="chat-messages" class="chat-messages"><p class="empty">Be the first to join the conversation.</p></div>
+     <form id="chat-form" class="input-row"><label class="sr-only" for="chat-text">Chat message</label><input id="chat-text" maxlength="300" placeholder="Say something…" required><button aria-label="Send chat message">→</button></form>
+     <p id="chat-status" class="form-message" role="status"></p>
+    </section>
+   </aside>
+  </div>
+  <footer>Krikbuzz Live <span>·</span> Simulated match centre</footer>
+ </main>
+ <dialog id="auth-dialog"><form id="auth-form">
+  <button type="button" id="close-auth" class="close" aria-label="Close">×</button>
+  <div class="kicker">FAN ACCOUNT</div><h2 id="auth-title">Sign in</h2>
+  <label id="name-label" hidden>Name<input id="name" maxlength="60" autocomplete="name"></label>
+  <label>Email<input id="email" type="email" autocomplete="email" required></label>
+  <label>Password<input id="password" type="password" minlength="8" autocomplete="current-password" required></label>
+  <button class="primary" id="auth-submit">Sign in</button>
+  <p id="auth-error" class="form-message" role="alert"></p>
+  <button type="button" id="toggle-auth" class="text-button">New here? Create an account</button>
+ </form></dialog>
+ <script type="module" src="/app.js"></script>
+</body>
+</html>
